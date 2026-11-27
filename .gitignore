@@ -1,0 +1,46 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Genome data
+full_genomes/
+genomes/
+references/
+*.fna
+*.fasta
+*.fa
+*.fastq
+*.fq
+*.gz
+
+# Bioinformatics outputs
+results/
+*.bam
+*.bai
+*.vcf
+*.vcf.gz
+*.bcf
+*.sam
+*.bed
+*.part
+
+# Logs and temporary files
+*.log
+*.tmp
+*.bak
+*.backup
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Backup scripts and download logs
+download_genomes_*.py
+download_logs/
