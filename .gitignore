@@ -44,3 +44,29 @@ Thumbs.db
 # Backup scripts and download logs
 download_genomes_*.py
 download_logs/
+
+# Local research datasets and generated outputs
+/data/
+/results/
+
+# External bioinformatics tool installations
+/mlst_tool/
+/pointfinder/
+/pointfinder_db/
+
+# Local genome test files and generated inventory
+/*.fna
+/project_file_inventory.csv
+
+# Accidental empty file
+/]
+
+# Obsolete and machine-specific scripts
+/create_ml_dataset.py
+/download_genomes.py
+/download_genomes_before_fix.py
+/download_genomes_ftp_backup.py
+/evaluate_pataki_external_pre_final_models_backup.py
+
+# Local documentation backup
+/README.md.pre_github_backup

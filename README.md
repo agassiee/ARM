@@ -1,76 +1,115 @@
 # E. coli Ciprofloxacin Resistance Prediction
 
-## Project Overview
-
-An ML research project to investigate the prediction of
-laboratory-confirmed ciprofloxacin resistance in
-Escherichia coli using genomic features.
-
-The project combines acquired antimicrobial resistance
-gene screening with chromosomal mutation analysis.
-
-## Dataset
-
-- Total genomes: 7,931
-- Resistant isolates: 2,378
-- Susceptible isolates: 5,553
-- Organism: Escherichia coli
-- Antibiotic: Ciprofloxacin
-
-## Technologies
-
-- Python
-- Pandas
-- ABRicate
-- CARD database
-- BLAST+
-- Snippy
-- BCFtools
-- Biopython
-- Git
-
-## Project Structure
-
-```text
-amr_project/
-├── build_card_matrix.py
-├── create_ml_dataset.py
-├── download_genomes.py
-├── run_card_batch.sh
-├── requirements.txt
-├── references/
-├── full_genomes/
-├── results/
-└── README.md
-
-## Current Progress
-
-- Curated 7,931 genome phenotype records.
-- Downloaded and validated genome FASTA files.
-- Screened genomes using ABRicate with CARD.
-- Generated a 305-feature gene presence matrix.
-- Integrated genomic features with phenotype labels.
-- Performed a two-isolate Snippy mutation-analysis pilot.
-
-## Scientific Considerations
-
-- Phenotype labels are based on laboratory evidence.
-- MIC and zone diameter are separate measurement types.
-- Duplicate-isolate groups must be considered during validation.
-- Lineage-aware validation is required.
-- Gene detection does not prove gene expression or resistance.
-- The two-isolate pilot is for pipeline validation, not model training.
+Research project exploring genomic prediction of laboratory-supported ciprofloxacin resistance in *Escherichia coli*. This is a research prototype, not a clinical diagnostic system.
 
 ## Research Scope
 
-For research and educational purposes only. Not a clinical diagnostic tool.
+- Organism: *Escherichia coli*
+- Antibiotic: Ciprofloxacin
+- Prediction: Resistant / Susceptible classification
+- Intermediate and indeterminate phenotypes are excluded from binary evaluation.
+- Only laboratory-supported phenotype labels are used as targets.
+
+## Cohorts
+
+### BV-BRC Development Cohort
+
+- Original records: 7,931 (2,378 Resistant; 5,553 Susceptible).
+- Provisionally retained: 7,902 (2,372 Resistant; 5,530 Susceptible).
+- The 29 proposed QC exclusions have not been approved as final exclusions.
+- Five records were retained with QC flags.
+
+### Pataki External Cohort
+
+- 704 phenotype samples; 679 provisionally eligible for binary analysis.
+- 559 eligible samples had assemblies available: 164 Resistant and 395 Susceptible.
+- Assembly availability was phenotype-dependent and may introduce selection bias.
+- The MIC breakpoint policy requires confirmation against the original laboratory standard. External results should therefore be interpreted as provisional.
+- The Pataki cohort was not used for model tuning.
+
+## Genomic Features
+
+The primary representation contains 596 genomic features:
+
+- 305 CARD features
+- 262 ResFinder features
+- 29 PointFinder features
+
+PointFinder analysis covers *gyrA*, *gyrB*, *parC*, and *parE*. Detection of an acquired resistance gene does not establish its expression or causal role. Similarly, the absence of a reported mutation call does not establish the absence of genetic variation.
+
+## Quality Control and Lineage
+
+Achtman seven-locus MLST is used as a practical lineage proxy, not as a substitute for whole-genome relatedness. Connected components preserve lineage and known isolate-group relationships when constructing development and holdout partitions.
+
+The QC register contains 34 specifically reviewed records; it is not a complete manual review of all 7,931 genomes.
+
+## Models and Validation
+
+The evaluated models are Logistic Regression, Random Forest, and a majority-class baseline. The primary representation uses 596 features; a 404-pattern representation was used for sensitivity analysis.
+
+- Development partition: 6,522 genomes.
+- Internal holdout: 1,380 genomes.
+- Development evaluation: five-fold `StratifiedGroupKFold` using connected-component groups.
+- The Pataki external cohort was not used for model tuning.
+
+### External Evaluation
+
+| Model | Accuracy | F1 | ROC-AUC | PR-AUC |
+|---|---:|---:|---:|---:|
+| Random Forest | 0.7585 | 0.5970 | 0.7050 | 0.5082 |
+| Logistic Regression | 0.7585 | 0.5994 | 0.7820 | 0.5612 |
+
+External performance is lower than internal holdout performance. Lineage-associated error patterns do not establish that a particular lineage causes the generalization gap.
+
+## Biological Interpretation
+
+Leading features include QRDR mutations in *gyrA* and *parC*, which are established ciprofloxacin-resistance mechanisms. Other acquired resistance features may relate to other antibiotic classes or population structure. Feature-importance and association analyses are exploratory and do not establish causation.
+
+## Repository Contents and Data Availability
+
+This repository contains source code, dependency information, documentation, and selected research figures. Large or locally generated research artifacts are intentionally **not** included:
+
+- `/data/` — cohort files, genome assemblies, and local datasets.
+- `/results/` — generated feature matrices, trained models, predictions, evaluation outputs, reports, validation assignments, and local environment records.
+- `/mlst_tool/`, `/pointfinder/`, and `/pointfinder_db/` — local external tool installations and databases.
+
+These paths are excluded by `.gitignore`. Cohort data and external databases must be obtained separately from their respective sources, subject to their terms of use. The local directory layout expected by the scripts must be recreated before running the pipeline. This repository does not currently provide a complete data-download-and-run workflow.
+
+The `figures/` directory contains selected research figures. Final-model versions are used for the external lineage, confusion-matrix, and ROC-curve figures. Figure 8 feature importance is exploratory and based on the full cohort; it is not a held-out explanation and should not be interpreted causally.
 
 ## Installation
 
-Install dependencies using:
+Create a compatible Python environment and install the pinned dependencies:
 
-    pip install -r requirements.txt
+```bash
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install --upgrade pip
+pip install -r requirements.txt
+```
 
-## License
+On Windows, activate the environment with `.venv\Scripts\activate` instead.
 
-To be decided.
+External bioinformatics tools and databases (including CARD, ResFinder, PointFinder, MLST, and CheckM2 where required) must be installed and configured separately. Their versions and historical provenance are not fully confirmed in this project snapshot.
+
+The analysis scripts expect local input data and output directories that are not distributed in this repository. Inspect each script's inputs and configuration before execution. Some historical scripts may contain machine-specific paths and are not guaranteed to run unchanged on another system.
+
+## Reproducibility Status
+
+Python package versions are pinned in `requirements.txt`. However, a clean end-to-end reproduction from raw cohort inputs has not yet been completed for this release.
+
+Local environment manifests and generated validation artifacts are stored under the ignored `results/` directory and are not part of this GitHub release.
+
+## Limitations
+
+- QC decisions remain provisional; 29 proposed exclusions have not been approved.
+- External assembly availability may introduce phenotype-dependent selection bias.
+- MIC breakpoint interpretation for the Pataki cohort requires confirmation against the original laboratory standard.
+- Seven-locus MLST is not equivalent to whole-genome relatedness.
+- Historical database and tool provenance is incomplete.
+- Resistance-gene detection, mutation associations, and feature importance do not establish expression or causation.
+- External performance does not establish clinical validity or suitability for patient-level decisions.
+
+## Intended Use
+
+Research and educational use only. Not intended for clinical diagnosis, treatment selection, or other medical decision-making.
