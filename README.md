@@ -79,20 +79,131 @@ The `figures/` directory contains selected research figures. Final-model version
 
 ## Installation
 
-Create a compatible Python environment and install the pinned dependencies:
+Python 3.12 is recommended for the pinned dependencies in `requirements.txt`.
 
-```bash
-python -m venv .venv
-source .venv/bin/activate
+### Windows (CMD)
+
+Create a virtual environment:
+
+```cmd
+py -3.12 -m venv .venv
+```
+
+Activate it:
+
+```cmd
+.venv\Scripts\activate
+```
+
+Upgrade pip and install dependencies:
+
+```cmd
 python -m pip install --upgrade pip
 pip install -r requirements.txt
 ```
 
-On Windows, activate the environment with `.venv\Scripts\activate` instead.
+### Linux / macOS
+
+Create a virtual environment:
+
+```bash
+python3.12 -m venv .venv
+```
+
+Activate it:
+
+```bash
+source .venv/bin/activate
+```
+
+Upgrade pip and install dependencies:
+
+```bash
+python -m pip install --upgrade pip
+pip install -r requirements.txt
+```
 
 External bioinformatics tools and databases (including CARD, ResFinder, PointFinder, MLST, and CheckM2 where required) must be installed and configured separately. Their versions and historical provenance are not fully confirmed in this project snapshot.
 
 The analysis scripts expect local input data and output directories that are not distributed in this repository. Inspect each script's inputs and configuration before execution. Some historical scripts may contain machine-specific paths and are not guaranteed to run unchanged on another system.
+
+## Docker Setup
+
+Docker provides a portable Python 3.12 environment for the project's supported genome-download workflow.
+
+### Prerequisites
+
+- Docker Desktop on Windows or Docker Engine with Docker Compose on Linux/macOS.
+- Git.
+
+### Clone the Repository
+
+```bash
+git clone https://github.com/agassiee/ARM.git
+cd ARM
+```
+
+### Build the Docker Image
+
+```bash
+docker compose build
+```
+
+### Verify the Python Environment
+
+```bash
+docker compose run --rm amr python --version
+```
+
+Expected version: Python 3.12.x.
+
+### Download Test Genomes
+
+Create the test-genome directory.
+
+**Windows CMD:**
+
+```cmd
+mkdir results\test_genomes
+```
+
+**Linux / macOS:**
+
+```bash
+mkdir -p results/test_genomes
+```
+
+Create a file named `genome_list.txt` inside `results/test_genomes/`. Add one BV-BRC genome ID per line.
+
+Example:
+
+```text
+1328432.3
+1328433.3
+1328434.3
+1438684.3
+1438685.3
+```
+
+Run the portable downloader:
+
+```bash
+docker compose run --rm amr python download_genomes_portable.py --input /app/test_genomes/genome_list.txt --output /app/test_genomes/downloads
+```
+
+Downloaded FASTA files will be available on the host under:
+
+```text
+results/test_genomes/downloads/
+```
+
+### Docker Scope and Limitations
+
+- Research datasets and generated results are not included in the Docker image.
+- The Docker configuration provides a portable Python environment and supports the genome-download workflow.
+- External bioinformatics tools and databases must be installed separately.
+- Full end-to-end AMR model execution has not yet been validated in Docker.
+- The Docker image does not automatically reproduce the complete research pipeline.
 
 ## Reproducibility Status
 

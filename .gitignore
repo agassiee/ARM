@@ -72,3 +72,4 @@ download_logs/
 /README.md.pre_github_backup
 
 !download_genomes_portable.py
+.venv312/
