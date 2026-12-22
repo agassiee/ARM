@@ -1,0 +1,16 @@
+
+.git
+.venv
+venv
+__pycache__
+*.py[cod]
+.pytest_cache
+.mypy_cache
+.DS_Store
+Thumbs.db
+
+data/
+results/
+mlst_tool/
+pointfinder/
+pointfinder_db/

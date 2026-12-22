@@ -70,3 +70,6 @@ download_logs/
 
 # Local documentation backup
 /README.md.pre_github_backup
+
+!download_genomes_portable.py
+.venv312/
