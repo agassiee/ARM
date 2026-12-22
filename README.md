@@ -224,3 +224,75 @@ Local environment manifests and generated validation artifacts are stored under 
 ## Intended Use
 
 Research and educational use only. Not intended for clinical diagnosis, treatment selection, or other medical decision-making.
+## Docker Setup
+
+This project provides a Docker-based Python environment to simplify dependency installation and genome-download workflows across Windows, Linux, and macOS.
+
+### Prerequisites
+
+- Docker Desktop (Windows/macOS) or Docker Engine with Docker Compose (Linux).
+- Git.
+- Internet connection for BV-BRC genome downloads.
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/agassiee/ARM.git
+cd ARM
+```
+
+### 2. Build the Docker image
+
+```bash
+docker compose build
+```
+
+### 3. Prepare a genome ID list
+
+Create the directory `results/test_genomes/` and place a text file containing one BV-BRC genome ID per line inside it.
+
+Example: `results/test_genomes/genome_list.txt`
+
+```text
+1328432.3
+1328433.3
+1328434.3
+```
+
+### 4. Download genome sequences
+
+Run:
+
+```bash
+docker compose run --rm amr python download_genomes_portable.py --input /app/test_genomes/genome_list.txt --output /app/test_genomes/downloads
+```
+
+The downloader retrieves genome sequences from BV-BRC and validates the generated FASTA files.
+
+### 5. Access downloaded files
+
+Downloaded FASTA files are saved on the host machine under:
+
+```text
+results/test_genomes/downloads/
+```
+
+The Docker Compose volume mount makes these files accessible outside the container.
+
+### Docker Validation
+
+The following have been tested:
+
+- Docker image builds successfully.
+- Python dependencies import successfully.
+- Python source files pass syntax compilation.
+- BV-BRC genome downloading works inside the container.
+- Five test genomes were downloaded and validated successfully.
+
+### Current Scope and Limitations
+
+Docker currently provides a reproducible Python environment and a portable BV-BRC genome-download utility.
+
+It does not yet provide a complete automated AMR prediction workflow. External bioinformatics tools, databases, cohort data, and other required research inputs must be obtained and configured separately.
+
+Full end-to-end model reproduction has not yet been validated.
