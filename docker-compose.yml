@@ -1,0 +1,9 @@
+services:
+  amr:
+    build: .
+    image: arm-amr:1.0
+    container_name: arm-amr
+    stdin_open: true
+    tty: true
+    volumes:
+      - ./results/test_genomes:/app/test_genomes
